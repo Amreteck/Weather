@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    // WeatherAPI condition icons
+    remotePatterns: [{ protocol: "https", hostname: "cdn.weatherapi.com" }],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

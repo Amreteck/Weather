@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Today's Weather: New York City & Chicago
 
-## Getting Started
+A one-page Next.js site that shows current conditions and today's forecast for New York City and Chicago, using [WeatherAPI.com](https://www.weatherapi.com/).
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Get a free API key at <https://www.weatherapi.com/signup.aspx>.
+2. Copy `.env.example` to `.env.local` and set the key:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```
+   WEATHER_API_KEY=your_key_here
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Install and run:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```
+   npm install
+   npm run dev
+   ```
 
-## Learn More
+   Open <http://localhost:3000>.
 
-To learn more about Next.js, take a look at the following resources:
+## Caching
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Weather is fetched in `src/lib/weather.ts` inside a `"use cache"` function with `cacheLife({ revalidate: 600 })`. WeatherAPI is called at most once every 10 minutes per city, and all other requests are served from the cache. The page is prerendered with the cached data and refreshed in the background. If a request fails, the error is cached for only 1 minute.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Dev mode can bypass caches. To see the real caching behavior, run `npm run build && npm start`. Each card shows a "Fetched by this site" timestamp, and the server logs a `[weather] Fetching WeatherAPI…` line on every real API call.
 
-## Deploy on Vercel
+## Adding a city
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Add an entry to `CITIES` in `src/lib/weather.ts`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploying to Vercel
+
+Import the GitHub repo in Vercel, then add `WEATHER_API_KEY` under **Project Settings → Environment Variables** (or `vercel env add WEATHER_API_KEY`) before the first deploy. The key must be available at build time, because the page is prerendered.
